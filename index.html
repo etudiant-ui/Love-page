@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Petite question 💖</title>
+  <style>
+    :root{ --pink:#ff4d8d; --pink2:#ff7fb3; --bg:#fff0f6; --txt:#222; }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0; height:100vh; display:grid; place-items:center;
+      font-family: system-ui, Arial, sans-serif; color:var(--txt);
+      background: linear-gradient(135deg, var(--bg), #ffffff);
+      overflow:hidden;
+    }
+    .card{
+      width:min(520px, 92vw);
+      background: rgba(255,255,255,.85);
+      border-radius: 26px;
+      padding: 26px 18px;
+      box-shadow: 0 20px 55px rgba(0,0,0,.10);
+      text-align:center;
+      position:relative;
+    }
+    h1{ margin: 8px 0 6px; font-size: 26px; }
+    p{ margin: 0 0 18px; opacity:.75; }
+
+    .area{ position:relative; height: 110px; margin-top: 10px; }
+    button{
+      border:0; padding: 14px 18px; border-radius: 999px;
+      font-size: 16px; cursor:pointer; user-select:none;
+      box-shadow: 0 10px 18px rgba(0,0,0,.08);
+      transition: transform .15s ease, filter .15s ease;
+      touch-action: manipulation;
+    }
+    #yes{
+      background: linear-gradient(135deg, var(--pink), var(--pink2));
+      color:white; font-weight:800;
+      position:absolute; left: 10px; top: 14px;
+    }
+    #no{
+      background:#f0f0f0; color:#444; font-weight:700;
+      position:absolute; right: 10px; top: 14px;
+    }
+    #msg{ min-height: 42px; margin-top: 16px; font-size: 22px; font-weight:900; }
+
+    /* confettis (simple) */
+    canvas{ position:fixed; inset:0; pointer-events:none; }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+
+  <div class="card">
+    <h1>Est-ce que tu m’aimes ? 💖</h1>
+    <p>Tape sur un choix 😼</p>
+
+    <div class="area" id="area">
+      <button id="yes">Oui 😍</button>
+      <button id="no">Non 🙈</button>
+    </div>
+
+    <div id="msg"></div>
+  </div>
+
+  <script>
+    const area = document.getElementById("area");
+    const yesBtn = document.getElementById("yes");
+    const noBtn  = document.getElementById("no");
+    const msg    = document.getElementById("msg");
+
+    let yesScale = 1;
+
+    function moveNo(){
+      const rect = area.getBoundingClientRect();
+      const w = noBtn.offsetWidth, h = noBtn.offsetHeight;
+      const x = Math.random() * (rect.width - w);
+      const y = Math.random() * (rect.height - h);
+
+      noBtn.style.left = x + "px";
+      noBtn.style.top  = y + "px";
+      noBtn.style.right = "auto";
+
+      yesScale = Math.min(yesScale + 0.18, 2.4);
+      yesBtn.style.transform = `scale(${yesScale})`;
+      yesBtn.style.filter = `brightness(${1 + (yesScale-1)*0.12})`;
+    }
+
+    // Mobile: le "Non" fuit quand on le touche
+    noBtn.addEventListener("touchstart", (e)=>{
+      e.preventDefault();
+      moveNo();
+    }, { passive:false });
+
+    // Si jamais quelqu’un est sur PC aussi
+    noBtn.addEventListener("mouseenter", moveNo);
+
+    // Confettis très léger
+    const canvas = document.getElementById("c");
+    const ctx = canvas.getContext("2d");
+    let W,H,parts=[],anim=null;
+
+    function resize(){ W=canvas.width=innerWidth; H=canvas.height=innerHeight; }
+    addEventListener("resize", resize); resize();
+
+    function boom(){
+      parts=[];
+      for(let i=0;i<160;i++){
+        parts.push({
+          x: W/2, y: H/2,
+          vx:(Math.random()-0.5)*12,
+          vy:(Math.random()-0.7)*14,
+          s: 3+Math.random()*4
+        });
+      }
+      if(anim) cancelAnimationFrame(anim);
+      tick();
+      setTimeout(()=>parts=[], 2200);
+    }
+
+    function tick(){
+      ctx.clearRect(0,0,W,H);
+      for(const p of parts){
+        p.vy += 0.25;
+        p.x += p.vx; p.y += p.vy;
+        ctx.fillRect(p.x, p.y, p.s, p.s);
+      }
+      anim = requestAnimationFrame(tick);
+    }
+
+    yesBtn.addEventListener("click", ()=>{
+      msg.textContent = "Yaaay 🎉💖";
+      noBtn.style.display="none";
+      yesBtn.style.transform = "scale(2.4)";
+      yesBtn.style.filter = "brightness(1.15)";
+      boom();
+    });
+  </script>
+</body>
+</html>
